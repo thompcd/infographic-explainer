@@ -570,9 +570,15 @@ The Tiiny AI Pocket Lab serves an OpenAI-compatible images API. The base URL is 
 ```bash
 PROMPT_FILE="<prompt file>"; SIZE="<size>"; OUT="<output_dir>/<prefix>-<n>.png"
 BASE="${TIINY_BASE_URL:-http://openai.api.tiiny/v1}"
+MODEL="${TIINY_IMAGE_MODEL:-black-forest-labs/FLUX.2-klein-4B}"
+# Krea caps images at about 1.47 megapixels, so use the same shapes slightly smaller
+case "$MODEL:$SIZE" in
+  krea/*:1536x1024) SIZE=1440x960 ;;
+  krea/*:1024x1536) SIZE=960x1440 ;;
+esac
 RESPONSE="$(mktemp)"
 jq -n --rawfile prompt "$PROMPT_FILE" \
-      --arg model "${TIINY_IMAGE_MODEL:-black-forest-labs/FLUX.2-klein-4B}" \
+      --arg model "$MODEL" \
       --arg size "$SIZE" \
       '{model: $model, prompt: $prompt, size: $size, response_format: "b64_json"}' |
   curl -sS --max-time 600 -X POST "$BASE/images/generations" \
@@ -595,6 +601,8 @@ rm -f "$RESPONSE"
 - 401: check `TIINY_API_KEY` (TiinyOS → Settings → API Key).
 - Connection failure: check the device is on. Without the Tiiny PC Service, set `TIINY_BASE_URL=http://<device-ip>/v1`.
 - Do not fall back to a cloud backend without asking: the user may be using the Tiiny to keep content local.
+
+**Choosing a model:** if the user cares about readable text and `krea/Krea-2-Turbo` is loaded, set `TIINY_IMAGE_MODEL=krea/Krea-2-Turbo`. In testing it spelled every label correctly, but took 1.5-2 minutes per image. It can still draw arrows in the wrong places.
 
 **Prompts for Tiiny:** the local models are much smaller than the cloud ones. Use the style templates for layout and look, but condense the result:
 - 150-300 words, with the most important things first (layout, title, section labels)

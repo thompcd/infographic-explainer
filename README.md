@@ -198,10 +198,12 @@ You need at least one of the following. If `TIINY_API_KEY` is set, the Tiiny is 
 export TIINY_API_KEY="..."
 # Optional
 export TIINY_BASE_URL="http://<device-ip>/v1"      # default: http://openai.api.tiiny/v1 (Tiiny PC Service)
-export TIINY_IMAGE_MODEL="Tongyi-MAI/Z-Image-Turbo" # default: black-forest-labs/FLUX.2-klein-4B
+export TIINY_IMAGE_MODEL="krea/Krea-2-Turbo"        # default: black-forest-labs/FLUX.2-klein-4B
 ```
 
 All three sizes work with FLUX.2-klein-4B, at about 20-45 seconds per image. Its text is much weaker than the cloud models: expect misspelled or missing labels and sometimes a missing box, even with the short prompts the skill writes for the Tiiny.
+
+`krea/Krea-2-Turbo` is much better at text (every label was correct in the same three tests) but takes 1.5-2 minutes per image and can still misplace arrows. It rejects 1536x1024 and 1024x1536, so the skill uses 1440x960 and 960x1440 for it.
 
 #### Option A: OpenAI (gpt-image-1.5)
 
