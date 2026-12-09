@@ -201,7 +201,7 @@ export TIINY_BASE_URL="http://<device-ip>/v1"      # default: http://openai.api.
 export TIINY_IMAGE_MODEL="Tongyi-MAI/Z-Image-Turbo" # default: black-forest-labs/FLUX.2-klein-4B
 ```
 
-Local models render much less text than the cloud ones, so the skill writes shorter prompts with short labels for the Tiiny.
+All three sizes work with FLUX.2-klein-4B, at about 20-45 seconds per image. Its text is much weaker than the cloud models: expect misspelled or missing labels and sometimes a missing box, even with the short prompts the skill writes for the Tiiny.
 
 #### Option A: OpenAI (gpt-image-1.5)
 

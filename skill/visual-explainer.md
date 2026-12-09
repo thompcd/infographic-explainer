@@ -604,7 +604,7 @@ rm -f "$RESPONSE"
 - Skip body text, bullet lists and annotations; they come out garbled. Put the detail in the text companion (Step 6) instead
 - Treat `--complexity detailed` as `moderate` and tell the user
 
-After generating, Read the image and check the title and labels. If they are garbled, simplify the prompt and retry once.
+After generating, Read the image and check the title, every label, and that no box or arrow is missing. FLUX.2-klein-4B often misspells labels, leaves some out, or drops parts of a layout, even with short prompts. If so, simplify the prompt (fewer boxes, shorter labels) and retry once. If it is still wrong, tell the user exactly what is wrong; never describe the image as showing something it does not.
 
 ### If backend is OpenAI (gpt-image-1.5):
 
