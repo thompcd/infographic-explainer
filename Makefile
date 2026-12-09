@@ -52,8 +52,11 @@ check: ## Verify skill files and dependencies
 		echo "Error: $(METADATA_FILE) not found"; exit 1; \
 	fi
 	@command -v jq >/dev/null 2>&1 || { echo "Error: jq is required (brew install jq)"; exit 1; }
-	@if [ -z "$$OPENAI_API_KEY" ] && [ -z "$$GEMINI_API_KEY" ]; then \
+	@if [ -n "$$TIINY_API_KEY" ]; then \
+		echo "API key: Tiiny (set) — default backend: Tiiny"; \
+	elif [ -z "$$OPENAI_API_KEY" ] && [ -z "$$GEMINI_API_KEY" ]; then \
 		echo "Warning: No image generation API key found. Set at least one:"; \
+		echo "  export TIINY_API_KEY=\"...\"        # TiinyOS -> Settings -> API Key"; \
 		echo "  export OPENAI_API_KEY=\"sk-...\"    # from platform.openai.com"; \
 		echo "  export GEMINI_API_KEY=\"AIza...\"   # from aistudio.google.com/apikey"; \
 	elif [ -n "$$OPENAI_API_KEY" ] && [ -n "$$GEMINI_API_KEY" ]; then \

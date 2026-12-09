@@ -1,6 +1,8 @@
 # Visual Explainer Skill
 
-A Claude Code skill that converts any content into stunning visual explanations — whiteboard sketches, professional infographics, presentation slides, technical diagrams, mind maps, and UI wireframe mockups — powered by OpenAI's gpt-image-1.5 or Google Gemini's Nano Banana 2.
+A Claude Code skill that converts any content into stunning visual explanations — whiteboard sketches, professional infographics, presentation slides, technical diagrams, mind maps, and UI wireframe mockups — powered by a local Tiiny AI Pocket Lab, OpenAI's gpt-image-1.5, or Google Gemini's Nano Banana 2.
+
+> This is a fork of [ericblue/visual-explainer-skill](https://github.com/ericblue/visual-explainer-skill) that adds the Tiiny backend. The example images below were made with the cloud backends.
 
 ## About
 
@@ -185,7 +187,21 @@ npm install -g @anthropic-ai/claude-code
 
 ### 2. Image Generation API Key
 
-You need at least one of the following. If both are set, OpenAI is used by default (override with `--backend gemini`).
+You need at least one of the following. If `TIINY_API_KEY` is set, the Tiiny is used by default; otherwise OpenAI is preferred over Gemini. Override with `--backend`.
+
+#### Tiiny AI Pocket Lab (local, free)
+
+1. In TiinyOS, load an image model such as `black-forest-labs/FLUX.2-klein-4B`
+2. Copy the key from Settings → API Key
+
+```bash
+export TIINY_API_KEY="..."
+# Optional
+export TIINY_BASE_URL="http://<device-ip>/v1"      # default: http://openai.api.tiiny/v1 (Tiiny PC Service)
+export TIINY_IMAGE_MODEL="Tongyi-MAI/Z-Image-Turbo" # default: black-forest-labs/FLUX.2-klein-4B
+```
+
+Local models render much less text than the cloud ones, so the skill writes shorter prompts with short labels for the Tiiny.
 
 #### Option A: OpenAI (gpt-image-1.5)
 
@@ -231,6 +247,9 @@ brew install jq
 
 # Ubuntu/Debian
 sudo apt-get install jq
+
+# Windows
+winget install jqlang.jq
 ```
 
 ## Compatibility
@@ -416,7 +435,7 @@ Review the src/ directory structure and key modules, then /visual-explainer --st
 | `--size` | `1024x1024`, `1536x1024`, `1024x1536` | Style-dependent | Image dimensions |
 | `--mode` | `single`, `multi-frame` | `single` | One image or a progressive series |
 | `--from` | `mermaid`, `mermaid-file PATH` | (none) | Parse Mermaid input (inline or from a file) |
-| `--backend` | `openai`, `gemini` | Auto-detected | Image generation backend. Auto-detects based on available API keys. |
+| `--backend` | `tiiny`, `openai`, `gemini` | Auto-detected | Image generation backend. Auto-detects based on available API keys. |
 | `--output` | Directory path | `./` | Where to save generated images |
 | `--prefix` | String | `visual-explainer` | Filename prefix |
 

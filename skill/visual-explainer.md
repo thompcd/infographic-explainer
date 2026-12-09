@@ -1,6 +1,6 @@
 ---
 name: visual-explainer
-description: Generate visual explanations (whiteboard, infographic, presentation, diagram, mindmap, mockup) from any content using OpenAI or Gemini image generation. Use when the user wants to visualize, explain visually, create an infographic, draw a mind map, make a whiteboard sketch, or generate a UI wireframe/mockup of a topic.
+description: Generate visual explanations (whiteboard, infographic, presentation, diagram, mindmap, mockup) from any content using a local Tiiny AI Pocket Lab, OpenAI, or Gemini image generation. Use when the user wants to visualize, explain visually, create an infographic, draw a mind map, make a whiteboard sketch, or generate a UI wireframe/mockup of a topic.
 argument-hint: "[--style whiteboard|infographic|presentation|diagram|mindmap|mindmap-structured|mockup] [--draw-level sketch|normal|polished] [--device mobile|desktop|tablet] [--complexity simple|moderate|detailed] <content>"
 allowed-tools: Bash, Read, Write, Glob, Grep
 ---
@@ -22,7 +22,8 @@ Generate a visual explanation (whiteboard, infographic, presentation, diagram, m
 - `/visual-explainer --draw-level polished --style whiteboard React component lifecycle`
 - `/visual-explainer --style infographic --from mermaid` — convert a Mermaid diagram into a polished infographic
 - `/visual-explainer --style whiteboard --from mermaid-file docs/architecture.mmd` — read a .mmd file and convert it
-- `/visual-explainer --backend gemini How the water cycle works` — use Gemini/Nano Banana 2 instead of OpenAI
+- `/visual-explainer --backend tiiny How the water cycle works` — generate locally on a Tiiny AI Pocket Lab
+- `/visual-explainer --backend gemini How the water cycle works` — use Gemini/Nano Banana 2
 
 ## Arguments
 
@@ -41,7 +42,7 @@ The argument string is available as `$ARGUMENTS`. Parse it according to these ru
 | `--prefix NAME` | `visual-explainer` | Filename prefix |
 | `--mode M` | `single` | `single` (one image) or `multi-frame` (series of images building up the concept) |
 | `--from F` | (none) | Input source: `mermaid` (inline Mermaid in content or clipboard), `mermaid-file PATH` (read from a .mmd/.md file) |
-| `--backend B` | auto-detected | Image generation backend: `openai` (gpt-image-1.5) or `gemini` (Nano Banana 2). Auto-detects based on available API keys if not specified. |
+| `--backend B` | auto-detected | Image generation backend: `tiiny` (local), `openai` (gpt-image-1.5) or `gemini` (Nano Banana 2). Auto-detects based on available API keys if not specified. |
 
 ### Everything else is the content
 
@@ -56,20 +57,27 @@ After extracting flags, join the remaining text as the content to visualize.
 
 **Backend detection** (in priority order):
 
-1. If `--backend openai` is specified, use OpenAI. Require `OPENAI_API_KEY`.
-2. If `--backend gemini` is specified, use Gemini. Require `GEMINI_API_KEY`.
-3. If `--backend` is NOT specified, auto-detect:
-   - If only `OPENAI_API_KEY` is set, use OpenAI
+1. If `--backend tiiny` is specified, use Tiiny. Require `TIINY_API_KEY`.
+2. If `--backend openai` is specified, use OpenAI. Require `OPENAI_API_KEY`.
+3. If `--backend gemini` is specified, use Gemini. Require `GEMINI_API_KEY`.
+4. If `--backend` is NOT specified, auto-detect:
+   - If `TIINY_API_KEY` is set, use Tiiny (local and free, so it wins over cloud keys)
+   - Otherwise, if only `OPENAI_API_KEY` is set, use OpenAI
    - If only `GEMINI_API_KEY` is set, use Gemini
    - If BOTH are set, use OpenAI (default)
-   - If NEITHER is set, stop with setup instructions for both:
+   - If NONE is set, stop with setup instructions:
      ```
      No image generation API key found. Set one of:
+       export TIINY_API_KEY="..."        # TiinyOS -> Settings -> API Key
        export OPENAI_API_KEY="sk-..."    # from platform.openai.com
        export GEMINI_API_KEY="AIza..."   # from aistudio.google.com/apikey
      ```
 
 **Report the selected backend** immediately after detection:
+```
+Backend: Tiiny black-forest-labs/FLUX.2-klein-4B (auto-detected — TIINY_API_KEY is set)
+```
+or
 ```
 Backend: OpenAI gpt-image-1.5 (auto-detected — OPENAI_API_KEY is set)
 ```
@@ -548,8 +556,55 @@ Determine the appropriate image size based on style (unless overridden):
 
 **Report before generating:**
 ```
-Generating with: <Backend Name> (<size>, high quality)
+Generating with: <Backend Name> (<size>)
 ```
+
+### If backend is Tiiny (local):
+
+The Tiiny AI Pocket Lab serves an OpenAI-compatible images API. The base URL is `$TIINY_BASE_URL`, default `http://openai.api.tiiny/v1`; the model is `$TIINY_IMAGE_MODEL`, default `black-forest-labs/FLUX.2-klein-4B`.
+
+1. Write the constructed prompt to a text file with the Write tool (this avoids shell quoting problems).
+
+2. Call the API and save the image. Set `PROMPT_FILE`, `SIZE` and `OUT`, then run this as one command:
+
+```bash
+PROMPT_FILE="<prompt file>"; SIZE="<size>"; OUT="<output_dir>/<prefix>-<n>.png"
+BASE="${TIINY_BASE_URL:-http://openai.api.tiiny/v1}"
+RESPONSE="$(mktemp)"
+jq -n --rawfile prompt "$PROMPT_FILE" \
+      --arg model "${TIINY_IMAGE_MODEL:-black-forest-labs/FLUX.2-klein-4B}" \
+      --arg size "$SIZE" \
+      '{model: $model, prompt: $prompt, size: $size, response_format: "b64_json"}' |
+  curl -sS --max-time 600 -X POST "$BASE/images/generations" \
+    -H "Authorization: Bearer $TIINY_API_KEY" \
+    -H "Content-Type: application/json" \
+    --data-binary @- -o "$RESPONSE"
+if jq -e '.data[0].b64_json' "$RESPONSE" > /dev/null 2>&1; then
+  mkdir -p "$(dirname "$OUT")"
+  jq -j '.data[0].b64_json' "$RESPONSE" | base64 --decode > "$OUT" && echo "Saved $OUT"
+else
+  echo "Tiiny error:"; head -c 500 "$RESPONSE"; echo
+fi
+rm -f "$RESPONSE"
+```
+
+`jq -j` matters: on Windows, `jq -r` ends lines with CRLF, which breaks `base64 --decode`.
+
+**Tiiny errors:**
+- `model_not_found` or "No suitable model is currently running": the image model is not loaded. Ask the user to load it in TiinyOS. Never load or unload models yourself. `curl -s -H "Authorization: Bearer $TIINY_API_KEY" "$BASE/models" | jq -r '.data[].id'` lists what is loaded.
+- 401: check `TIINY_API_KEY` (TiinyOS → Settings → API Key).
+- Connection failure: check the device is on. Without the Tiiny PC Service, set `TIINY_BASE_URL=http://<device-ip>/v1`.
+- Do not fall back to a cloud backend without asking: the user may be using the Tiiny to keep content local.
+
+**Prompts for Tiiny:** the local models are much smaller than the cloud ones. Use the style templates for layout and look, but condense the result:
+- 150-300 words, with the most important things first (layout, title, section labels)
+- At most 6 sections, each with a 1-3 word label and one icon
+- Put every word that should appear in the image in quotes, and ask for no other text
+- No hex color codes or font names (they can show up as text in the image); name colors in plain words
+- Skip body text, bullet lists and annotations; they come out garbled. Put the detail in the text companion (Step 6) instead
+- Treat `--complexity detailed` as `moderate` and tell the user
+
+After generating, Read the image and check the title and labels. If they are garbled, simplify the prompt and retry once.
 
 ### If backend is OpenAI (gpt-image-1.5):
 
@@ -603,12 +658,13 @@ echo '<response>' | jq -r '.candidates[0].content.parts[] | select(.inlineData) 
 
 ### Size handling differences:
 
+- **Tiiny**: Pass the size as `size`. Check the saved file's real dimensions and report them if they differ.
 - **OpenAI**: Supports exactly `1024x1024`, `1536x1024`, `1024x1536`. Pass the size directly.
 - **Gemini**: Does not accept a size parameter in the same way. Include the desired dimensions in the prompt text itself (e.g., "Create a 1536x1024 landscape image..."). The model will approximate the requested dimensions.
 
 ### Quality:
 
-- Always aim for highest quality on both backends.
+- Always aim for highest quality. Tiiny has no quality setting.
 - OpenAI: set `"quality": "high"`.
 - Gemini: quality is controlled by the model tier and prompt detail. The detailed prompts this skill generates are already optimized for high quality output.
 
@@ -619,7 +675,7 @@ After generating the image, also output a structured text summary in this format
 ```
 ## Visual Explainer: [Title]
 
-**Style:** [style] | **Backend:** [OpenAI gpt-image-1.5 or Gemini Nano Banana 2] | **Draw Level:** [draw-level] | **Complexity:** [complexity]
+**Style:** [style] | **Backend:** [Tiiny model name, OpenAI gpt-image-1.5, or Gemini Nano Banana 2] | **Draw Level:** [draw-level] | **Complexity:** [complexity]
 
 ### Sections
 1. **[Section Title]** — [brief description]
@@ -646,7 +702,7 @@ Report to the user:
 
 ## Prompt Quality Checklist
 
-Before sending any prompt to the image generator, verify it includes ALL of these:
+Before sending any prompt to OpenAI or Gemini (for Tiiny, follow "Prompts for Tiiny" above instead), verify it includes ALL of these:
 
 - [ ] Explicit canvas/background description
 - [ ] Title text and styling
@@ -664,7 +720,7 @@ If any item is missing, add it before generating.
 
 ## Error Handling
 
-- If no API key is available (neither `OPENAI_API_KEY` nor `GEMINI_API_KEY`), stop with setup instructions for both
+- If no API key is available (`TIINY_API_KEY`, `OPENAI_API_KEY`, or `GEMINI_API_KEY`), stop with setup instructions
 - If `--backend` is specified but the corresponding API key is missing, stop with instructions for that specific key
 - If `jq` is not available, stop with install instructions
 - If no content is provided, ask the user what to visualize
@@ -674,7 +730,7 @@ If any item is missing, add it before generating.
 ## Notes
 
 - The prompt engineering is the primary value of this skill — spend time on analysis and prompt construction
-- The same prompts work across both backends; the style templates are backend-agnostic
+- The style templates work as written for OpenAI and Gemini; condense them for Tiiny
 - Always use `quality: "high"` (OpenAI) — these are meant to be premium visuals
 - For best results with text-heavy content, prefer `infographic` style
 - For process/flow content, prefer `diagram` style
@@ -686,5 +742,6 @@ If any item is missing, add it before generating.
 - Use `mindmap-structured` when the audience values precision, data density, and professional presentation
 - The `draw-level` parameter only significantly affects `whiteboard` and `presentation` styles
 - Multi-frame mode costs more (one API call per frame) — warn the user about cost
+- Cost (Tiiny): free, runs on your own device. It serves one request at a time per model, so generate multi-frame images one after another
 - Estimated cost (OpenAI): ~$0.19 per image at high quality, 1024x1024. Larger sizes ~$0.29
 - Estimated cost (Gemini): Free tier available; check current pricing at aistudio.google.com
