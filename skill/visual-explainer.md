@@ -571,10 +571,10 @@ The Tiiny AI Pocket Lab serves an OpenAI-compatible images API. The base URL is 
 PROMPT_FILE="<prompt file>"; SIZE="<size>"; OUT="<output_dir>/<prefix>-<n>.png"
 BASE="${TIINY_BASE_URL:-http://openai.api.tiiny/v1}"
 MODEL="${TIINY_IMAGE_MODEL:-black-forest-labs/FLUX.2-klein-4B}"
-# Krea caps images at about 1.47 megapixels, so use the same shapes slightly smaller
+# Some models cannot do about 1.5 megapixels, so use the same shapes slightly smaller
 case "$MODEL:$SIZE" in
-  krea/*:1536x1024) SIZE=1440x960 ;;
-  krea/*:1024x1536) SIZE=960x1440 ;;
+  krea/*:1536x1024|Tongyi-MAI/*:1536x1024|Qwen/Qwen-Image*:1536x1024) SIZE=1440x960 ;;
+  krea/*:1024x1536|Tongyi-MAI/*:1024x1536|Qwen/Qwen-Image*:1024x1536) SIZE=960x1440 ;;
 esac
 RESPONSE="$(mktemp)"
 jq -n --rawfile prompt "$PROMPT_FILE" \
@@ -602,7 +602,7 @@ rm -f "$RESPONSE"
 - Connection failure: check the device is on. Without the Tiiny PC Service, set `TIINY_BASE_URL=http://<device-ip>/v1`.
 - Do not fall back to a cloud backend without asking: the user may be using the Tiiny to keep content local.
 
-**Choosing a model:** if the user cares about readable text and `krea/Krea-2-Turbo` is loaded, set `TIINY_IMAGE_MODEL=krea/Krea-2-Turbo`. In testing it spelled every label correctly, but took 1.5-2 minutes per image. It can still draw arrows in the wrong places.
+**Choosing a model:** if the user cares about readable text and `black-forest-labs/flux-3-image-klein` is loaded, set `TIINY_IMAGE_MODEL` to it. In testing it spelled every label correctly at 1.5-2.5 minutes per image. `Qwen/Qwen-Image-2.1` was also accurate but takes 3-6 minutes per image; raise `--max-time` to 1800 and warn the user. All models can draw arrows in the wrong places.
 
 **Prompts for Tiiny:** the local models are much smaller than the cloud ones. Use the style templates for layout and look, but condense the result:
 - 150-300 words, with the most important things first (layout, title, section labels)
