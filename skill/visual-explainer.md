@@ -75,7 +75,7 @@ After extracting flags, join the remaining text as the content to visualize.
 
 **Report the selected backend** immediately after detection:
 ```
-Backend: Tiiny black-forest-labs/FLUX.2-klein-4B (auto-detected — TIINY_API_KEY is set)
+Backend: Tiiny black-forest-labs/flux-3-image-klein (auto-detected — TIINY_API_KEY is set)
 ```
 or
 ```
@@ -561,7 +561,7 @@ Generating with: <Backend Name> (<size>)
 
 ### If backend is Tiiny (local):
 
-The Tiiny AI Pocket Lab serves an OpenAI-compatible images API. The base URL is `$TIINY_BASE_URL`, default `http://openai.api.tiiny/v1`; the model is `$TIINY_IMAGE_MODEL`, default `black-forest-labs/FLUX.2-klein-4B`.
+The Tiiny AI Pocket Lab serves an OpenAI-compatible images API. The base URL is `$TIINY_BASE_URL`, default `http://openai.api.tiiny/v1`; the model is `$TIINY_IMAGE_MODEL`, default `black-forest-labs/flux-3-image-klein` (about 1.5-2.5 minutes per image, so tell the user before generating).
 
 1. Write the constructed prompt to a text file with the Write tool (this avoids shell quoting problems).
 
@@ -570,7 +570,7 @@ The Tiiny AI Pocket Lab serves an OpenAI-compatible images API. The base URL is 
 ```bash
 PROMPT_FILE="<prompt file>"; SIZE="<size>"; OUT="<output_dir>/<prefix>-<n>.png"
 BASE="${TIINY_BASE_URL:-http://openai.api.tiiny/v1}"
-MODEL="${TIINY_IMAGE_MODEL:-black-forest-labs/FLUX.2-klein-4B}"
+MODEL="${TIINY_IMAGE_MODEL:-black-forest-labs/flux-3-image-klein}"
 # Some models cannot do about 1.5 megapixels, so use the same shapes slightly smaller
 case "$MODEL:$SIZE" in
   krea/*:1536x1024|Tongyi-MAI/*:1536x1024|Qwen/Qwen-Image*:1536x1024) SIZE=1440x960 ;;
@@ -602,7 +602,7 @@ rm -f "$RESPONSE"
 - Connection failure: check the device is on. Without the Tiiny PC Service, set `TIINY_BASE_URL=http://<device-ip>/v1`.
 - Do not fall back to a cloud backend without asking: the user may be using the Tiiny to keep content local.
 
-**Choosing a model:** if the user cares about readable text and `black-forest-labs/flux-3-image-klein` is loaded, set `TIINY_IMAGE_MODEL` to it. In testing it spelled every label correctly at 1.5-2.5 minutes per image. `Qwen/Qwen-Image-2.1` was also accurate but takes 3-6 minutes per image; raise `--max-time` to 1800 and warn the user. All models can draw arrows in the wrong places.
+**Choosing a model:** keep the default unless the user asks otherwise. `black-forest-labs/FLUX.2-klein-4B` is much faster (under a minute) but garbles text, so only suggest it for images with no labels. `Qwen/Qwen-Image-2.1` is accurate but takes 3-6 minutes; raise `--max-time` to 1800. All models can draw arrows in the wrong places.
 
 **Prompts for Tiiny:** the local models are much smaller than the cloud ones. Use the style templates for layout and look, but condense the result:
 - 150-300 words, with the most important things first (layout, title, section labels)
@@ -612,7 +612,7 @@ rm -f "$RESPONSE"
 - Skip body text, bullet lists and annotations; they come out garbled. Put the detail in the text companion (Step 6) instead
 - Treat `--complexity detailed` as `moderate` and tell the user
 
-After generating, Read the image and check the title, every label, and that no box or arrow is missing. FLUX.2-klein-4B often misspells labels, leaves some out, or drops parts of a layout, even with short prompts. If so, simplify the prompt (fewer boxes, shorter labels) and retry once. If it is still wrong, tell the user exactly what is wrong; never describe the image as showing something it does not.
+After generating, Read the image and check the title, every label, and that no box or arrow is missing. Local models can misplace arrows, and some misspell or drop labels. If so, simplify the prompt (fewer boxes, shorter labels) and retry once. If it is still wrong, tell the user exactly what is wrong; never describe the image as showing something it does not.
 
 ### If backend is OpenAI (gpt-image-1.5):
 

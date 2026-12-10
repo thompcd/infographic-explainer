@@ -191,29 +191,27 @@ You need at least one of the following. If `TIINY_API_KEY` is set, the Tiiny is 
 
 #### Tiiny AI Pocket Lab (local, free)
 
-1. In TiinyOS, load an image model such as `black-forest-labs/FLUX.2-klein-4B`
+1. In TiinyOS, load `black-forest-labs/flux-3-image-klein`
 2. Copy the key from Settings → API Key
 
 ```bash
 export TIINY_API_KEY="..."
 # Optional
 export TIINY_BASE_URL="http://<device-ip>/v1"      # default: http://openai.api.tiiny/v1 (Tiiny PC Service)
-export TIINY_IMAGE_MODEL="black-forest-labs/flux-3-image-klein" # default: black-forest-labs/FLUX.2-klein-4B
+export TIINY_IMAGE_MODEL="black-forest-labs/FLUX.2-klein-4B"   # default: black-forest-labs/flux-3-image-klein
 ```
-
-All three sizes work with FLUX.2-klein-4B, at about 20-45 seconds per image. Its text is much weaker than the cloud models: expect misspelled or missing labels and sometimes a missing box, even with the short prompts the skill writes for the Tiiny.
 
 Results from the same three test prompts on one Pocket Lab:
 
 | Model | Text | Time per image | NPU |
 |---|---|---|---|
-| `black-forest-labs/FLUX.2-klein-4B` (default) | Misspelled and missing labels | 17-44 s | 19% |
-| `black-forest-labs/flux-3-image-klein` (recommended for text) | All correct | 1.5-2.5 min | 22% |
+| `black-forest-labs/FLUX.2-klein-4B` | Misspelled and missing labels | 17-44 s | 19% |
+| `black-forest-labs/flux-3-image-klein` (default) | All correct | 1.5-2.5 min | 22% |
 | `krea/Krea-2-Turbo` | All correct, more arrow errors | 1.5-2 min | 36% |
 | `Qwen/Qwen-Image-2.1` | All correct | 3-6 min | 52% |
 | `Tongyi-MAI/Z-Image-Turbo` (version with an update pending) | Misspelled in all three | 1-2 min | 32% |
 
-Krea, Z-Image and Qwen-Image get 1440x960 and 960x1440 in place of the 1536 sizes. Check the FLUX 3 license before commercial use.
+Krea, Z-Image and Qwen-Image get 1440x960 and 960x1440 in place of the 1536 sizes. FLUX 3 Image Klein is under the FLUX Kommunity License: read it before commercial use.
 
 #### Option A: OpenAI (gpt-image-1.5)
 
