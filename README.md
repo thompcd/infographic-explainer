@@ -1,8 +1,8 @@
 # Infographic Explainer
 
-An agent skill that turns any topic, document or Mermaid diagram into an infographic, whiteboard sketch, slide, diagram, mind map or UI mockup, **generated on your own [Tiiny AI Pocket Lab](https://tiiny.ai)**. Your content stays on your device and there is no per-image fee.
+An agent skill that turns any topic, document or Mermaid diagram into an infographic, whiteboard sketch, slide, diagram, mind map or UI mockup, **generated on your own [Tiiny AI Pocket Lab](https://tiiny.ai)**. It gives Claude Code free image generation: no image API and no per-image fee.
 
-Your agent does the thinking (analysing the content and writing the image prompt); the Tiiny draws it.
+Your agent does the thinking (analysing the content and writing the image prompt); the Tiiny draws it. The image is made on your device, but your agent still reads your content under its own provider's terms, and its usual costs apply.
 
 <img src="docs/benchmarks/flux3-image-klein-whiteboard-dns.jpg" width="640" alt="How DNS works, generated on a Tiiny with FLUX 3 Image Klein">
 
