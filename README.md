@@ -125,7 +125,7 @@ OpenAI (`gpt-image-1.5`) and Google Gemini still work, if you ask with `--backen
 
 ## Credits
 
-Forked from [visual-explainer-skill](https://github.com/ericblue/visual-explainer-skill) by [Eric Blue](https://about.ericblue.com), who wrote the style templates, Mermaid handling and the original skill. The Tiiny integration and benchmarks were added in this fork.
+Based on [visual-explainer-skill](https://github.com/ericblue/visual-explainer-skill) by [Eric Blue](https://about.ericblue.com), who wrote the style templates, Mermaid handling and the original skill. The Tiiny integration and benchmarks were added here.
 
 This project is not affiliated with Tiiny AI.
 
