@@ -1,0 +1,12 @@
+{
+  "name": "infographic-explainer",
+  "version": "2.0.0",
+  "description": "Infographics and visual explanations generated on a Tiiny AI Pocket Lab (OpenAI and Gemini optional).",
+  "author": {
+    "name": "thompcd",
+    "url": "https://github.com/thompcd"
+  },
+  "homepage": "https://github.com/thompcd/infographic-explainer",
+  "repository": "https://github.com/thompcd/infographic-explainer",
+  "license": "MIT"
+}

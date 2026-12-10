@@ -1,0 +1,16 @@
+{
+  "name": "infographic-explainer",
+  "owner": {
+    "name": "thompcd"
+  },
+  "metadata": {
+    "description": "Infographics and visual explanations generated on a Tiiny AI Pocket Lab (OpenAI and Gemini optional)."
+  },
+  "plugins": [
+    {
+      "name": "infographic-explainer",
+      "source": "./",
+      "description": "Infographics and visual explanations generated on a Tiiny AI Pocket Lab (OpenAI and Gemini optional)."
+    }
+  ]
+}

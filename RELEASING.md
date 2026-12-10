@@ -1,6 +1,6 @@
 # Releasing
 
-This document covers how to cut a new release of the visual-explainer skill.
+This document covers how to cut a new release of the infographic-explainer skill.
 
 ## Versioning
 
@@ -10,7 +10,7 @@ This project follows [Semantic Versioning](https://semver.org/):
 - **Minor** (`1.x.0`) — new styles, new flags, new features (backward-compatible)
 - **Major** (`x.0.0`) — breaking changes to flags, removed styles, changed output format
 
-The version is stored in `skill/metadata.json` and managed via Makefile targets.
+The version is stored in `skills/infographic-explainer/metadata.json` and managed via Makefile targets.
 
 ## Release Process
 
@@ -35,7 +35,9 @@ make bump-major         # 1.0.0 → 2.0.0
 make set-version V=2.1.0
 ```
 
-This updates `version` and `updated` date in `skill/metadata.json`.
+Set the same version in `.claude-plugin/plugin.json`, which Claude Code uses to detect updates.
+
+This updates `version` and `updated` date in `skills/infographic-explainer/metadata.json`.
 
 ### 3. Update the changelog (if applicable)
 
@@ -44,11 +46,11 @@ If you maintain a changelog, add an entry for the new version describing what ch
 ### 4. Test the install
 
 ```bash
-make install            # installs to ~/.claude/commands/
+make install            # installs to ~/.claude/skills/
 make openclaw-install   # installs to ~/clawd/skills/ (if using OpenClaw)
 ```
 
-Open a new Claude Code (or OpenClaw) session and verify `/visual-explainer` works as expected.
+Open a new Claude Code (or OpenClaw) session and verify `/infographic-explainer` works as expected.
 
 ### 5. Commit, tag, and push
 
@@ -58,7 +60,7 @@ git push && git push --tags
 ```
 
 The `make release` target:
-- Stages `skill/metadata.json` and `skill/visual-explainer.md`
+- Stages `skills/infographic-explainer/metadata.json` and `skills/infographic-explainer/`
 - Creates a commit: `Release v<version>`
 - Creates an annotated git tag: `v<version>`
 

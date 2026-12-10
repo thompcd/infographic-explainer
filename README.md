@@ -1,554 +1,134 @@
-# Visual Explainer Skill
+# Infographic Explainer
 
-A Claude Code skill that converts any content into stunning visual explanations — whiteboard sketches, professional infographics, presentation slides, technical diagrams, mind maps, and UI wireframe mockups — powered by a local Tiiny AI Pocket Lab, OpenAI's gpt-image-1.5, or Google Gemini's Nano Banana 2.
+An agent skill that turns any topic, document or Mermaid diagram into an infographic, whiteboard sketch, slide, diagram, mind map or UI mockup, **generated on your own [Tiiny AI Pocket Lab](https://tiiny.ai)**. Your content stays on your device and there is no per-image fee.
 
-> This is a fork of [ericblue/visual-explainer-skill](https://github.com/ericblue/visual-explainer-skill) that adds the Tiiny backend. The example images below were made with the cloud backends.
+Your agent does the thinking (analysing the content and writing the image prompt); the Tiiny draws it.
 
-## About
+<img src="docs/benchmarks/flux3-image-klein-whiteboard-dns.jpg" width="640" alt="How DNS works, generated on a Tiiny with FLUX 3 Image Klein">
 
-AI-generated visual explanations have exploded in popularity — tools like NotebookLM and Gemini can turn documents into polished infographics and whiteboard sketches. But these tools are closed ecosystems. You can't customize the output style, integrate them into your dev workflow, or control the prompts that drive the generation.
+*Generated on a Pocket Lab with FLUX 3 Image Klein.*
 
-**Visual Explainer** brings this capability directly into Claude Code as a slash command. It takes any content — a topic, a document, meeting notes, a codebase — and transforms it into a rich visual explanation using OpenAI's gpt-image-1.5 model.
+## Quick start
 
-The core insight is that image generation quality depends almost entirely on prompt quality. Visual Explainer uses deeply structured, 400-800 word prompts with explicit spatial layout, icon descriptions, color palettes, typography, and connections — producing results that rival or exceed what dedicated visual AI tools generate.
+### 1. Set up the Tiiny
 
-### Design Principles
-
-- **Style Spectrum** — From rough whiteboard sketches to polished infographics, with a `--draw-level` parameter to control exactly where on the hand-drawn-to-professional spectrum the output lands
-- **Deep Content Analysis** — Every generation starts with structured extraction of concepts, relationships, visual metaphors, and layout strategy before any prompt is written
-- **Prompt Engineering as the Product** — The skill's value is in its style-specific prompt templates, not just API wrappers. Each style (whiteboard, infographic, presentation, diagram, mindmap, mindmap-structured, mockup) has a comprehensive template tuned for that visual language
-- **Composable with Documents** — Works naturally with Claude Code's ability to read files, so you can point it at any existing doc, spec, or codebase and generate visuals from it
-
-### Author
-
-Created by [Eric Blue](https://about.ericblue.com) ([GitHub](https://github.com/ericblue))
-
-## Example Gallery
-
-### Whiteboard — How DNS Resolution Works
-
-Hand-drawn, colorful, educator-style — like walking into a classroom with an amazing whiteboard illustration.
-
-<img src="examples/01-whiteboard-dns/visual-explainer-1.png" width="600" alt="Whiteboard: DNS Resolution">
-
-### Infographic — The Foundations of Machine Learning
-
-Clean, structured, publication-quality — numbered sections, flat-design icons, cohesive color palettes.
-
-<img src="examples/02-infographic-ml/visual-explainer-1.png" width="400" alt="Infographic: Machine Learning">
-
-### Whiteboard (Sketch) — How Git Branching Works
-
-Rougher hand-drawn feel with `--draw-level sketch` — casual, playful, like a developer sketching during standup.
-
-<img src="examples/03-sketch-git/visual-explainer-1.png" width="600" alt="Sketch: Git Branching">
-
-### Diagram — Kubernetes Pod Networking
-
-Precise, technical, well-labeled architecture diagram with `--complexity detailed` — layered layout with color-coded legend.
-
-<img src="examples/04-diagram-k8s/visual-explainer-1.png" width="500" alt="Diagram: K8s Networking">
-
-### Multi-Frame — OAuth2 Authorization Code Flow
-
-Progressive build-up with `--mode multi-frame` — 3 frames that introduce actors, show the flow, then present the complete picture.
-
-<p>
-<img src="examples/05-multiframe-oauth/visual-explainer-1.png" width="320" alt="OAuth Frame 1: The Setup">
-<img src="examples/05-multiframe-oauth/visual-explainer-2.png" width="320" alt="OAuth Frame 2: The Authorization Dance">
-<img src="examples/05-multiframe-oauth/visual-explainer-3.png" width="320" alt="OAuth Frame 3: The Complete Picture">
-</p>
-
-### Presentation — Microservices Architecture
-
-Bold, minimal, conference-keynote quality — dark background with strong visual hierarchy and layered architecture.
-
-<img src="examples/06-microservices-arch/visual-explainer-1.png" width="600" alt="Presentation: Microservices">
-
-### Mind Map — Object-Oriented Programming
-
-Vibrant, colorful, radial mind map — organic branches, bold colors, visual icons for each concept.
-
-<img src="examples/07-mindmap-oop/visual-explainer-1.png" width="600" alt="Mindmap: OOP">
-
-### Mind Map (Structured) — Project Management Methodologies
-
-Clean, data-oriented, XMind-style — muted colors, category tags, metadata badges, professional layout.
-
-<img src="examples/08-mindmap-structured-pm/visual-explainer-1.png" width="600" alt="Mindmap Structured: PM">
-
-### Mermaid → Infographic — API Request Lifecycle
-
-Convert a Mermaid flowchart into a polished infographic with `--from mermaid`. All nodes, edges, and labels are extracted and transformed.
-
-<img src="examples/09-mermaid-flowchart-infographic/visual-explainer-1.png" width="400" alt="Mermaid Flowchart to Infographic">
-
-<details>
-<summary>Source Mermaid</summary>
-
-```mermaid
-flowchart TD
-    A[User Request] --> B{Authentication}
-    B -->|Valid Token| C[API Gateway]
-    B -->|Invalid| D[401 Unauthorized]
-    C --> E{Rate Limit Check}
-    E -->|Under Limit| F[Route to Service]
-    E -->|Over Limit| G[429 Too Many Requests]
-    F --> H[User Service]
-    F --> I[Order Service]
-    F --> J[Payment Service]
-    H --> K[(Users DB)]
-    I --> L[(Orders DB)]
-    J --> M[(Payments DB)]
-    H --> N[Response Builder]
-    I --> N
-    J --> N
-    N --> O[JSON Response]
-    O --> P[Client]
-```
-</details>
-
-### Mermaid → Whiteboard — Login Authentication Flow
-
-Convert a Mermaid sequence diagram into a vibrant whiteboard sketch with `--from mermaid`. Actors become illustrated characters, messages become hand-drawn arrows.
-
-<img src="examples/10-mermaid-sequence-whiteboard/visual-explainer-1.png" width="600" alt="Mermaid Sequence to Whiteboard">
-
-<details>
-<summary>Source Mermaid</summary>
-
-```mermaid
-sequenceDiagram
-    participant U as User
-    participant B as Browser
-    participant S as Server
-    participant DB as Database
-    participant C as Cache
-
-    U->>B: Fill login form
-    B->>S: POST /api/login {email, password}
-    S->>DB: SELECT user WHERE email=?
-    DB-->>S: User record
-    S->>S: Verify bcrypt hash
-    alt Password valid
-        S->>S: Generate JWT token
-        S->>C: Store session {userId, token}
-        C-->>S: OK
-        S-->>B: 200 {token, user}
-        B->>B: Store token in localStorage
-        B-->>U: Redirect to dashboard
-    else Password invalid
-        S-->>B: 401 Invalid credentials
-        B-->>U: Show error message
-    end
-```
-</details>
-
-### Backend Comparison — How a CPU Executes an Instruction
-
-Same topic, same style, same prompt — rendered by both backends for comparison.
-
-| OpenAI (gpt-image-1.5) | Gemini (Nano Banana 2) |
-|---|---|
-| <img src="examples/11-backend-comparison/openai-cpu-whiteboard.png" width="400" alt="OpenAI: CPU Instruction Cycle"> | <img src="examples/11-backend-comparison/gemini-cpu-whiteboard.png" width="400" alt="Gemini: CPU Instruction Cycle"> |
-
-| | OpenAI | Gemini |
-|---|---|---|
-| **Dimensions** | 1536x1024 (exact) | 1024x1024 (ignores size request) |
-| **Text clarity** | Clean, all legible | Clean, all legible |
-| **Style fidelity** | Polished whiteboard texture, subtle details | Bolder colors, stronger section borders |
-| **Size control** | Honors exact dimensions | Always produces square output |
-| **Cost** | ~$0.29/image | Free tier available |
-
-Both backends produce quality results from the same prompt. OpenAI gives more control over dimensions and a more refined aesthetic. Gemini is solid and has a free tier but doesn't respect size parameters.
-
-### Mockup — Admin Dashboard (Desktop)
-
-Polished, Figma-quality UI wireframe with `--style mockup --device desktop` — browser chrome, sidebar navigation, stats cards, charts, and data table.
-
-<img src="examples/12-mockup-dashboard/visual-explainer-1.png" width="600" alt="Mockup: Admin Dashboard">
-
-The mockup style supports three device frames (`--device mobile|desktop|tablet`) and three fidelity levels via `--draw-level`:
-- **sketch** — hand-drawn wireframe, great for brainstorming and design sprints
-- **normal** — mid-fidelity, clean enough to share with stakeholders
-- **polished** — Figma/Sketch-quality, pixel-perfect precision for design reviews
-
-Use cases: rapid wireframing from PRDs, brainstorming UI layouts, visualizing modernized interfaces for existing code, stakeholder alignment before opening Figma.
-
-## Prerequisites
-
-### 1. Claude Code
-
-Install Claude Code if you haven't already:
-
-```bash
-npm install -g @anthropic-ai/claude-code
-```
-
-### 2. Image Generation API Key
-
-You need at least one of the following. If `TIINY_API_KEY` is set, the Tiiny is used by default; otherwise OpenAI is preferred over Gemini. Override with `--backend`.
-
-#### Tiiny AI Pocket Lab (local, free)
-
-1. In TiinyOS, load `black-forest-labs/flux-3-image-klein`
-2. Copy the key from Settings → API Key
+1. In TiinyOS, download and load `black-forest-labs/flux-3-image-klein`
+2. Copy your key from Settings → API Key and set it:
 
 ```bash
 export TIINY_API_KEY="..."
-# Optional
-export TIINY_BASE_URL="http://<device-ip>/v1"      # default: http://openai.api.tiiny/v1 (Tiiny PC Service)
-export TIINY_IMAGE_MODEL="black-forest-labs/FLUX.2-klein-4B"   # default: black-forest-labs/flux-3-image-klein
+# Only if you don't use the Tiiny PC Service:
+export TIINY_BASE_URL="http://<device-ip>/v1"
 ```
 
-Results from the same three test prompts on one Pocket Lab:
-
-| Model | Text | Time per image | NPU |
-|---|---|---|---|
-| `black-forest-labs/FLUX.2-klein-4B` | Misspelled and missing labels | 17-44 s | 19% |
-| `black-forest-labs/flux-3-image-klein` (default) | All correct | 1.5-2.5 min | 22% |
-| `krea/Krea-2-Turbo` | All correct, more arrow errors | 1.5-2 min | 36% |
-| `Qwen/Qwen-Image-2.1` | All correct | 3-6 min | 52% |
-| `Tongyi-MAI/Z-Image-Turbo` (version with an update pending) | Misspelled in all three | 1-2 min | 32% |
-
-Krea, Z-Image and Qwen-Image get 1440x960 and 960x1440 in place of the 1536 sizes. FLUX 3 Image Klein is under the FLUX Kommunity License: read it before commercial use.
-
-#### Option A: OpenAI (gpt-image-1.5)
-
-1. Go to [platform.openai.com/api-keys](https://platform.openai.com/api-keys)
-2. Create a new secret key and copy it
+### 2. Install `curl` and `jq`
 
 ```bash
-export OPENAI_API_KEY="sk-..."
+brew install jq            # macOS
+sudo apt-get install jq    # Ubuntu/Debian
+winget install jqlang.jq   # Windows (use Git Bash)
 ```
 
-#### Option B: Google Gemini (Nano Banana 2)
+### 3. Install the skill
 
-1. Go to [aistudio.google.com/apikey](https://aistudio.google.com/apikey)
-2. Create an API key and copy it
+**Claude Code**, as a plugin:
+
+```text
+/plugin marketplace add thompcd/infographic-explainer
+/plugin install infographic-explainer@infographic-explainer
+```
+
+**Other agents** that read [Agent Skills](https://agentskills.io) (Codex, OpenCode, Cursor and others):
 
 ```bash
-export GEMINI_API_KEY="AIza..."
+npx skills add thompcd/infographic-explainer
 ```
 
-#### Persist across sessions
+**By hand:** copy the [`skills/infographic-explainer`](skills/infographic-explainer) folder into your agent's skills directory (for example `~/.claude/skills/` or `~/.agents/skills/`), or run `make install`, `make agents-install` or `make openclaw-install`.
 
-Add your key(s) to your shell profile:
+Only Claude Code has been tested so far; the `npx skills` route and other agents have not. Whatever the agent, it needs a shell and must allow a command to run for several minutes.
+
+### 4. Ask for a picture
+
+```text
+/infographic-explainer How DNS resolution works
+/infographic-explainer --style infographic The foundations of machine learning
+/infographic-explainer --style diagram --from mermaid-file docs/architecture.mmd
+```
+
+Or just ask your agent to "make an infographic about …".
+
+## Choosing a model
+
+The default is `black-forest-labs/flux-3-image-klein`. Override it per request, or for every request:
+
+```text
+/infographic-explainer --model black-forest-labs/FLUX.2-klein-4B A mountain at sunrise
+```
 
 ```bash
-# For zsh (~/.zshrc)
-echo 'export OPENAI_API_KEY="sk-..."' >> ~/.zshrc
-echo 'export GEMINI_API_KEY="AIza..."' >> ~/.zshrc
-source ~/.zshrc
-
-# For bash (~/.bashrc or ~/.bash_profile)
-echo 'export OPENAI_API_KEY="sk-..."' >> ~/.bashrc
-echo 'export GEMINI_API_KEY="AIza..."' >> ~/.bashrc
-source ~/.bashrc
+export TIINY_IMAGE_MODEL="krea/Krea-2-Turbo"
 ```
 
-### 3. jq
-
-The skill uses `jq` to parse JSON responses from the API:
-
-```bash
-# macOS
-brew install jq
-
-# Ubuntu/Debian
-sudo apt-get install jq
-
-# Windows
-winget install jqlang.jq
-```
-
-## Compatibility
-
-This skill was primarily developed and tested with **Claude Code**, but it should work with any Skills-compatible agent or CLI tool that supports markdown skill definitions, including:
-
-- **[Claude Code](https://claude.ai/code)** (primary target)
-- **[OpenClaw](https://github.com/ericblue/openclaw)** (tested)
-- Any agent that reads `.md` skill files with YAML frontmatter
-
-The skill is a self-contained markdown file with structured instructions. Any agent that can parse the frontmatter, read the step-by-step instructions, and execute shell commands (curl, jq, base64) can run it.
-
-## Installation
-
-### Claude Code
-
-```bash
-git clone <repo-url> && cd visual-explainer-skill
-make install
-```
-
-Or manually:
-
-```bash
-cp skill/visual-explainer.md ~/.claude/commands/visual-explainer.md
-```
-
-The skill will be available immediately as `/visual-explainer` in any Claude Code session.
-
-### OpenClaw
-
-```bash
-make openclaw-install
-```
-
-Or manually:
-
-```bash
-mkdir -p ~/clawd/skills/visual-explainer
-cp skill/visual-explainer.md ~/clawd/skills/visual-explainer/SKILL.md
-```
-
-### Makefile targets
-
-| Target | Description |
-|--------|-------------|
-| **Claude Code** | |
-| `make install` | Install to `~/.claude/commands/` |
-| `make uninstall` | Remove from `~/.claude/commands/` |
-| **OpenClaw** | |
-| `make openclaw-install` | Install to `~/clawd/skills/` |
-| `make openclaw-uninstall` | Remove from `~/clawd/skills/` |
-| `make openclaw-check` | Check install status |
-| **General** | |
-| `make info` | Show skill name, version, author, and available styles |
-| `make version` | Print the current version |
-| `make check` | Verify prerequisites (jq, skill files, OPENAI_API_KEY) |
-
-## Usage
-
-```
-/visual-explainer [--style S] [--draw-level L] [--complexity C] [--size WxH] [--mode M] [--output DIR] [--prefix NAME] <content>
-```
-
-### Quick examples
-
-```bash
-# Default whiteboard style
-/visual-explainer How DNS resolution works
-
-# Professional infographic
-/visual-explainer --style infographic The foundations of machine learning
-
-# Rough sketch feel
-/visual-explainer --draw-level sketch How Git branching works
-
-# Detailed technical diagram
-/visual-explainer --style diagram --complexity detailed Kubernetes pod networking
-
-# Multi-frame progressive build-up
-/visual-explainer --mode multi-frame The OAuth2 authorization code flow
-
-# Custom output location
-/visual-explainer --output ./docs/images --prefix arch-overview System architecture of a microservices app
-
-# Colorful radial mind map
-/visual-explainer --style mindmap The principles of object-oriented programming
-
-# Clean, data-oriented XMind-style mind map
-/visual-explainer --style mindmap-structured Project management methodologies
-
-# UI wireframe mockup (mobile, polished by default)
-/visual-explainer --style mockup A mobile app login screen with email, password, social login, and forgot password
-
-# Desktop web app wireframe
-/visual-explainer --style mockup --device desktop An admin dashboard with sidebar nav, stats cards, charts, and data table
-
-# Hand-drawn wireframe for brainstorming
-/visual-explainer --style mockup --draw-level sketch A settings page with profile photo, name fields, toggles, and save button
-
-# Use Gemini instead of OpenAI
-/visual-explainer --backend gemini How the water cycle works
-```
-
-### Converting Mermaid diagrams
-
-Any Mermaid diagram can be transformed into any visual style. The skill parses nodes, edges, subgraphs, and labels to build a detailed visual prompt.
-
-```bash
-# Inline Mermaid — paste or type the diagram as the content
-/visual-explainer --style infographic --from mermaid flowchart TD; A[Start] --> B{Decision}; B -->|Yes| C[Do Thing]; B -->|No| D[Other Thing]
-
-# From a .mmd file
-/visual-explainer --style whiteboard --from mermaid-file docs/architecture.mmd
-
-# From a markdown file containing a mermaid code block
-/visual-explainer --style presentation --from mermaid-file docs/sequence-diagram.md
-
-# Auto-detect — if the content looks like Mermaid, it's parsed automatically
-/visual-explainer --style diagram sequenceDiagram; participant A as Client; participant B as Server; A->>B: Request; B-->>A: Response
-```
-
-### Working with existing documents
-
-The skill works great when pointed at existing files. You can ask it to read a document, summarize the key concepts, and generate a visual from it.
-
-**Generate directly from a file:**
-
-```
-Read docs/architecture.md and then /visual-explainer --style diagram the system architecture described in that document
-```
-
-**Summarize first, then visualize:**
-
-```
-Read docs/api-spec.md, summarize the key endpoints, request/response flows, and auth
-mechanisms, then /visual-explainer --style infographic the summary
-```
-
-**Visualize a README or spec:**
-
-```
-Review the PRD at docs/product-requirements.md and /visual-explainer --style presentation
-a one-slide executive summary of the product vision, key features, and target users
-```
-
-**Turn meeting notes into a whiteboard:**
-
-```
-Read notes/2024-03-15-retro.md and /visual-explainer --draw-level sketch
-a whiteboard summary of the key takeaways, action items, and themes
-```
-
-**Compare concepts from a doc:**
-
-```
-Read docs/database-comparison.md and /visual-explainer --style infographic --complexity detailed
-a comparison of the database options with pros, cons, and recommendations
-```
-
-**Multi-frame walkthrough of a complex doc:**
-
-```
-Read docs/deployment-guide.md and /visual-explainer --mode multi-frame --style whiteboard
-the deployment process as a step-by-step walkthrough
-```
-
-**Visualize code architecture:**
-
-```
-Review the src/ directory structure and key modules, then /visual-explainer --style diagram
---complexity detailed the codebase architecture showing module dependencies and data flow
-```
-
-### Options
-
-| Option | Values | Default | Description |
-|--------|--------|---------|-------------|
-| `--style` | `whiteboard`, `infographic`, `presentation`, `diagram`, `mindmap`, `mindmap-structured`, `mockup` | `whiteboard` | Visual style |
-| `--device` | `mobile`, `desktop`, `tablet` | `mobile` | Device frame for mockup style |
-| `--draw-level` | `sketch`, `normal`, `polished` | `normal` | Hand-drawn roughness vs clean precision |
-| `--complexity` | `simple`, `moderate`, `detailed` | `moderate` | Number of concepts (3-4, 5-7, or 8-12) |
-| `--size` | `1024x1024`, `1536x1024`, `1024x1536` | Style-dependent | Image dimensions |
-| `--mode` | `single`, `multi-frame` | `single` | One image or a progressive series |
-| `--from` | `mermaid`, `mermaid-file PATH` | (none) | Parse Mermaid input (inline or from a file) |
-| `--backend` | `tiiny`, `openai`, `gemini` | Auto-detected | Image generation backend. Auto-detects based on available API keys. |
-| `--output` | Directory path | `./` | Where to save generated images |
-| `--prefix` | String | `visual-explainer` | Filename prefix |
-
-### Default sizes by style
-
-| Style | Default Size | Orientation |
-|-------|-------------|-------------|
-| Whiteboard | 1536x1024 | Landscape |
-| Infographic | 1024x1536 | Portrait |
-| Presentation | 1536x1024 | Landscape |
-| Diagram | 1024x1024 | Square |
-| Mind Map | 1536x1024 | Landscape |
-| Mind Map (Structured) | 1536x1024 | Landscape |
-| Mockup (mobile/tablet) | 1024x1536 | Portrait |
-| Mockup (desktop) | 1536x1024 | Landscape |
-
-## How It Works
-
-1. **Backend detection** — Auto-detects available API keys (OpenAI or Gemini) and reports which backend will be used
-2. **Content analysis** — The skill deeply analyzes your input to extract core concepts, sub-topics, relationships, visual metaphors, and an optimal layout strategy
-3. **Prompt construction** — A detailed 400-800 word prompt is built using style-specific templates that specify exact spatial positions, icons, colors, typography, connections, and decorative elements
-4. **Image generation** — The prompt is sent to OpenAI gpt-image-1.5 or Gemini Nano Banana 2
-5. **Structured output** — A text summary of sections, relationships, and backend used is provided alongside the image
-
-## Cost
-
-### OpenAI (gpt-image-1.5)
-
-| Size | Estimated Cost |
-|------|---------------|
-| 1024x1024 | ~$0.19 |
-| 1536x1024 / 1024x1536 | ~$0.29 |
-
-### Gemini (Nano Banana 2)
-
-Free tier available. Check current pricing at [aistudio.google.com](https://aistudio.google.com/).
-
-Multi-frame mode generates multiple images (3-5), so costs multiply accordingly.
-
-## Tips
-
-- **Text-heavy content** works best with `infographic` style
-- **Process/flow content** works best with `diagram` style
-- **Engaging/fun explanations** work best with `whiteboard` style
-- **Hierarchical/categorical content** works best with `mindmap` (colorful) or `mindmap-structured` (data-oriented)
-- Use `mindmap` when the audience values visual appeal and creativity
-- Use `mindmap-structured` for board presentations, strategy docs, or data-heavy taxonomies
-- **UI wireframes and screen layouts** work best with `mockup` style — use `--device` to match the target platform
-- Use `mockup --draw-level sketch` for early brainstorming, `--draw-level polished` for stakeholder-ready wireframes
-- Use `--draw-level sketch` for a casual, brainstormy feel
-- Use `--draw-level polished` for clean hand-lettering on whiteboard style
-- Use `--complexity detailed` when you need comprehensive coverage
-- If results feel too sparse, try increasing complexity; if too cluttered, decrease it
-
-## Version History
-
-| Version | Date | Description |
-|---------|------|-------------|
-| 1.3.0 | 2026-04-02 | Mockup/wireframe style with device frames |
-| 1.2.0 | 2026-04-02 | Gemini/Nano Banana 2 backend support |
-| 1.1.0 | 2026-04-01 | Mermaid diagram conversion support |
+Order of precedence: `--model`, then `TIINY_IMAGE_MODEL`, then the default. The model must be loaded on the Tiiny.
+
+## Benchmarks
+
+Seconds per image for three test prompts on one Pocket Lab. [**Every image, prompt and note is in docs/benchmarks.md.**](docs/benchmarks.md)
+
+| Model | Whiteboard | Infographic | Diagram | Text | NPU |
+|---|---|---|---|---|---|
+| `black-forest-labs/flux-3-image-klein` (default) | 149 | 144 | 87 | All correct | 22% |
+| `black-forest-labs/FLUX.2-klein-4B` | 44 | 39 | 17 | Garbled and missing labels | 19% |
+| `krea/Krea-2-Turbo` | 127 | 126 | 95 | All correct | 36% |
+| `Qwen/Qwen-Image-2.1` | 375 | 374 | 192 | All correct | 52% |
+| `Tongyi-MAI/Z-Image-Turbo` | 118 | 98 | 55 | Misspelled in all three | 32% |
+
+One run each, so read it as a first look. Krea, Z-Image and Qwen-Image run at 1440x960 or 960x1440 in place of the 1536 sizes.
+
+## Options
+
+| Option | Values | Default |
+|---|---|---|
+| `--style` | `whiteboard`, `infographic`, `presentation`, `diagram`, `mindmap`, `mindmap-structured`, `mockup` | `whiteboard` |
+| `--model` | any image model loaded on your Tiiny | `black-forest-labs/flux-3-image-klein` |
+| `--draw-level` | `sketch`, `normal`, `polished` | `normal` |
+| `--complexity` | `simple`, `moderate`, `detailed` | `moderate` |
+| `--device` | `mobile`, `desktop`, `tablet` (mockups) | `mobile` |
+| `--size` | `1024x1024`, `1536x1024`, `1024x1536` | by style |
+| `--mode` | `single`, `multi-frame` | `single` |
+| `--from` | `mermaid`, `mermaid-file PATH` | none |
+| `--output` | directory | `./` |
+| `--prefix` | filename prefix | `infographic-explainer` |
+| `--backend` | `tiiny`, `openai`, `gemini` | `tiiny` |
+
+## What to expect
+
+- **Keep it short.** Local image models do best with a title and up to six short labels. The skill writes its prompts that way and puts the detail in a text summary next to the image.
+- **Check the arrows.** Even the best models here draw some connections wrong. When a diagram has to be exact, use a tool that renders real text and lines, such as Mermaid.
+- **It takes a while.** About 1.5 to 2.5 minutes per image with the default model, and the Tiiny handles one request per model at a time.
+- **Model licences differ.** FLUX 3 Image Klein is under the FLUX Kommunity License, which has conditions on commercial use. Read your model's licence.
+
+## Cloud backends (optional)
+
+OpenAI (`gpt-image-1.5`) and Google Gemini still work, if you ask with `--backend openai` or `--backend gemini`, or if no `TIINY_API_KEY` is set. Set `OPENAI_API_KEY` or `GEMINI_API_KEY`. These send your content to that provider and may cost money. See [examples from the original project](docs/cloud-examples.md).
+
+## Version history
+
+| Version | Date | Changes |
+|---|---|---|
+| 2.0.0 | 2026-12-10 | Renamed to infographic-explainer. Tiiny is the primary backend, with `--model`, benchmarks, Agent Skills layout and a Claude Code plugin |
+| 1.3.0 | 2026-04-02 | Mockup style with device frames |
+| 1.2.0 | 2026-04-02 | Gemini backend |
+| 1.1.0 | 2026-04-01 | Mermaid conversion |
 | 1.0.0 | 2026-04-01 | Initial release |
 
-### v1.3.0 — Mockup/Wireframe Style
+## Credits
 
-- New `mockup` style for generating UI wireframes and screen mockups
-- `--device` flag to select device frame: `mobile` (phone), `desktop` (browser window), `tablet` (iPad-style)
-- Three fidelity levels via `--draw-level`: sketch (hand-drawn), normal (mid-fi), polished (Figma-quality)
-- Comprehensive prompt template with support for navigation, input fields, buttons, cards, tables, charts, and all standard UI components
-- Annotation support for wireframe callouts and specifications
-- Ideal for rapid wireframing from PRDs, brainstorming UI layouts, and visualizing modernized interfaces
+Forked from [visual-explainer-skill](https://github.com/ericblue/visual-explainer-skill) by [Eric Blue](https://about.ericblue.com), who wrote the style templates, Mermaid handling and the original skill. The Tiiny integration and benchmarks were added in this fork.
 
-### v1.2.0 — Gemini Backend Support
-
-- `--backend` flag to choose between `openai` (gpt-image-1.5) and `gemini` (Nano Banana 2)
-- Auto-detection: uses whichever API key is available; defaults to OpenAI if both are set
-- Backend reported before generation and in structured output summary
-- Gemini API integration via `generativelanguage.googleapis.com`
-- Size handling adapted for Gemini (dimensions included in prompt text)
-- Updated prerequisites to support either `OPENAI_API_KEY` or `GEMINI_API_KEY`
-
-### v1.1.0 — Mermaid Diagram Conversion
-
-- `--from mermaid` flag for inline Mermaid input
-- `--from mermaid-file PATH` for reading `.mmd` or `.md` files
-- Auto-detection of Mermaid syntax in content
-- Full parsing of all Mermaid diagram types: flowchart, sequence, class, state, ER, gantt, pie, mindmap, timeline
-- Extracts nodes, edges, subgraphs, participants, attributes, and labels for precise prompt construction
-- Any Mermaid diagram type can be rendered in any visual style
-
-### v1.0.0 — Initial Release
-
-- 6 visual styles at launch: whiteboard, infographic, presentation, diagram, mindmap, mindmap-structured
-- `--draw-level` parameter (sketch, normal, polished) for hand-drawn vs professional spectrum
-- `--complexity` parameter (simple, moderate, detailed) for content density control
-- `--mode multi-frame` for progressive build-up explanations
-- Deep content analysis pipeline with concept extraction, visual metaphors, and layout strategy
-- Style-specific prompt templates (400-800 words) for each visual style
-- Integration with OpenAI gpt-image-1.5 via generate-images skill
-- YAML frontmatter with official Claude Code skill metadata
-- Makefile with install, uninstall, version management, and release targets
-- 8 example images across all styles
+This project is not affiliated with Tiiny AI.
 
 ## License
 
-MIT — see [LICENSE](LICENSE) for details.
+MIT. See [LICENSE](LICENSE).

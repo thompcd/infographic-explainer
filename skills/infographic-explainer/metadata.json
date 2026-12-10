@@ -1,16 +1,18 @@
 {
-  "name": "visual-explainer",
-  "version": "1.4.0",
-  "description": "Generate visual explanations (whiteboard, infographic, presentation, diagram, mindmap, mockup) from any content using Tiiny (local), OpenAI, or Gemini image generation",
+  "name": "infographic-explainer",
+  "version": "2.0.0",
+  "description": "Generate infographics and visual explanations from any content using image generation on a Tiiny AI Pocket Lab (OpenAI and Gemini optional)",
   "author": {
     "name": "Eric Blue",
     "url": "https://eric-blue.com"
   },
   "license": "MIT",
   "created": "2026-04-01",
-  "updated": "2026-12-09",
+  "updated": "2026-12-10",
   "keywords": [
-    "visual-explainer",
+    "infographic-explainer",
+    "tiiny",
+    "local-ai",
     "whiteboard",
     "infographic",
     "mindmap",
@@ -18,21 +20,18 @@
     "wireframe",
     "diagram",
     "image-generation",
-    "tiiny",
     "openai",
     "gemini"
   ],
   "dependencies": {
     "runtime": [
+      "curl",
       "jq"
     ],
     "env": [
       "TIINY_API_KEY",
       "OPENAI_API_KEY",
       "GEMINI_API_KEY"
-    ],
-    "skills": [
-      "generate-images"
     ]
   },
   "styles": [
@@ -44,5 +43,6 @@
     "mindmap-structured",
     "mockup"
   ],
-  "entry": "visual-explainer.md"
+  "entry": "SKILL.md",
+  "repository": "https://github.com/thompcd/infographic-explainer"
 }

@@ -1,14 +1,15 @@
-SKILL_NAME    := visual-explainer
-SKILL_DIR     := skill
-SKILL_FILE    := $(SKILL_DIR)/$(SKILL_NAME).md
+SKILL_NAME    := infographic-explainer
+SKILL_DIR     := skills/$(SKILL_NAME)
+SKILL_FILE    := $(SKILL_DIR)/SKILL.md
 METADATA_FILE := $(SKILL_DIR)/metadata.json
 VERSION       := $(shell jq -r '.version' $(METADATA_FILE))
 
 # Install paths
-CLAUDE_COMMANDS_DIR := $(HOME)/.claude/commands
+CLAUDE_SKILLS_DIR   ?= $(HOME)/.claude/skills
+AGENTS_SKILLS_DIR   ?= $(HOME)/.agents/skills
 OPENCLAW_SKILLS_DIR ?= $(HOME)/clawd/skills
 
-.PHONY: help install uninstall version check info \
+.PHONY: help install agents-install uninstall version check info \
 	openclaw-install openclaw-uninstall openclaw-check \
 	bump-patch bump-minor bump-major set-version release
 
@@ -20,7 +21,7 @@ help: ## Show this help
 	@echo "Usage: make [target]"
 	@echo ""
 	@echo "Claude Code:"
-	@grep -E '^(install|uninstall|check):' $(MAKEFILE_LIST) | grep '##' | awk 'BEGIN {FS = ":.*?## "}; {printf "  %-25s %s\n", $$1, $$2}'
+	@grep -E '^(install|agents-install|uninstall|check):' $(MAKEFILE_LIST) | grep '##' | awk 'BEGIN {FS = ":.*?## "}; {printf "  %-25s %s\n", $$1, $$2}'
 	@echo ""
 	@echo "OpenClaw:"
 	@grep -E '^openclaw-' $(MAKEFILE_LIST) | grep '##' | awk 'BEGIN {FS = ":.*?## "}; {printf "  %-25s %s\n", $$1, $$2}'
@@ -32,14 +33,19 @@ help: ## Show this help
 # Claude Code
 # ============================================================================
 
-install: check ## Install skill to ~/.claude/commands/
-	@mkdir -p $(CLAUDE_COMMANDS_DIR)
-	@cp $(SKILL_FILE) $(CLAUDE_COMMANDS_DIR)/$(SKILL_NAME).md
-	@echo "Installed $(SKILL_NAME) v$(VERSION) to $(CLAUDE_COMMANDS_DIR)/$(SKILL_NAME).md"
+install: check ## Install skill to ~/.claude/skills/
+	@mkdir -p $(CLAUDE_SKILLS_DIR)/$(SKILL_NAME)
+	@cp -R $(SKILL_DIR)/. $(CLAUDE_SKILLS_DIR)/$(SKILL_NAME)/
+	@echo "Installed $(SKILL_NAME) v$(VERSION) to $(CLAUDE_SKILLS_DIR)/$(SKILL_NAME)"
 
-uninstall: ## Remove skill from ~/.claude/commands/
-	@rm -f $(CLAUDE_COMMANDS_DIR)/$(SKILL_NAME).md
-	@echo "Uninstalled $(SKILL_NAME) from $(CLAUDE_COMMANDS_DIR)"
+agents-install: check ## Install skill to ~/.agents/skills/ (Codex, OpenCode and others)
+	@mkdir -p $(AGENTS_SKILLS_DIR)/$(SKILL_NAME)
+	@cp -R $(SKILL_DIR)/. $(AGENTS_SKILLS_DIR)/$(SKILL_NAME)/
+	@echo "Installed $(SKILL_NAME) v$(VERSION) to $(AGENTS_SKILLS_DIR)/$(SKILL_NAME)"
+
+uninstall: ## Remove skill from ~/.claude/skills/ and ~/.agents/skills/
+	@rm -rf $(CLAUDE_SKILLS_DIR)/$(SKILL_NAME) $(AGENTS_SKILLS_DIR)/$(SKILL_NAME)
+	@echo "Uninstalled $(SKILL_NAME)"
 
 version: ## Print current version
 	@echo $(VERSION)
@@ -81,8 +87,7 @@ info: ## Show skill metadata
 
 openclaw-install: check ## Install skill to ~/clawd/skills/
 	@mkdir -p $(OPENCLAW_SKILLS_DIR)/$(SKILL_NAME)
-	@cp $(SKILL_FILE) $(OPENCLAW_SKILLS_DIR)/$(SKILL_NAME)/SKILL.md
-	@cp $(METADATA_FILE) $(OPENCLAW_SKILLS_DIR)/$(SKILL_NAME)/metadata.json
+	@cp -R $(SKILL_DIR)/. $(OPENCLAW_SKILLS_DIR)/$(SKILL_NAME)/
 	@echo "Installed $(SKILL_NAME) v$(VERSION) to $(OPENCLAW_SKILLS_DIR)/$(SKILL_NAME)/SKILL.md"
 
 openclaw-uninstall: ## Remove skill from ~/clawd/skills/
@@ -135,7 +140,7 @@ set-version: ## Set version (make set-version V=1.2.3)
 
 release: check ## Tag and commit a release
 	@echo "Releasing $(SKILL_NAME) v$(VERSION)..."
-	@git add $(METADATA_FILE) $(SKILL_FILE)
+	@git add $(SKILL_DIR) .claude-plugin
 	@git commit -m "Release v$(VERSION)"
 	@git tag -a "v$(VERSION)" -m "Release v$(VERSION)"
 	@echo "Created commit and tag v$(VERSION)"
