@@ -70,7 +70,7 @@ The default is `black-forest-labs/flux-3-image-klein`. Override it per request, 
 export TIINY_IMAGE_MODEL="krea/Krea-2-Turbo"
 ```
 
-Order of precedence: `--model`, then `TIINY_IMAGE_MODEL`, then the default. The model must be loaded on the Tiiny.
+Order of precedence: `--model`, then `TIINY_IMAGE_MODEL`, then the default. The model must be loaded on the Tiiny. See [switching models](docs/switching-models.md) for loading, unloading and the NPU budget.
 
 ## Benchmarks
 
